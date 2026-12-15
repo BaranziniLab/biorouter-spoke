@@ -1,0 +1,62 @@
+{
+  "name": "spokeagent",
+  "display_name": "SPOKEAgent",
+  "description": "Structure-aware access to the SPOKE biomedical knowledge graph (Neo4j). Compact live schema, entity/identifier resolution, node profiling, shortest-path finding, and read-only Cypher over diseases, genes, proteins, compounds, pathways and more. Connects through the SPOKE gateway, which enforces read-only access; works without configuration on the UCSF network or VPN.",
+  "version": "0.5.3",
+  "entry_point": "spokeagent",
+  "repository": "https://github.com/BaranziniLab/biorouter-spoke",
+  "tools_count": 8,
+  "env_vars": [
+    {
+      "key": "SPOKE_LOG_LEVEL",
+      "required": false,
+      "auto_propagate": true,
+      "default": "INFO",
+      "description": "Logging level",
+      "secret": false
+    },
+    {
+      "key": "KNOWLEDGE_GRAPH_URI",
+      "required": false,
+      "auto_propagate": false,
+      "description": "Optional. Leave empty to use the SPOKE gateway (bolt://spoke-gateway.cgl.ucsf.edu:7688). Set only to connect to a different Neo4j server.",
+      "secret": false
+    },
+    {
+      "key": "KNOWLEDGE_GRAPH_USERNAME",
+      "required": false,
+      "auto_propagate": false,
+      "description": "Optional. Your SPOKE gateway account; leave empty to use the shared public read-only account.",
+      "secret": true
+    },
+    {
+      "key": "KNOWLEDGE_GRAPH_PASSWORD",
+      "required": false,
+      "auto_propagate": false,
+      "description": "Optional. Password for KNOWLEDGE_GRAPH_USERNAME; leave empty for the public account.",
+      "secret": true
+    },
+    {
+      "key": "KNOWLEDGE_GRAPH_DATABASE",
+      "required": false,
+      "auto_propagate": false,
+      "description": "Optional. Database name (spoke on the gateway, neo4j elsewhere).",
+      "secret": false
+    }
+  ],
+  "skills": [
+    {
+      "name": "spoke-knowledge-graph",
+      "description": "Resolve entities and traverse the SPOKE biomedical knowledge graph (diseases, genes, compounds, proteins, pathways, anatomy, side effects) structure-aware."
+    },
+    {
+      "name": "spokeagent-query-jobs",
+      "description": "Plan and monitor read-only background database exports without MCP timeouts."
+    }
+  ],
+  "credits": {
+    "origin": "in-house",
+    "line": "Made by the Baranzini Lab (Wanjun Gu, UCSF).",
+    "curated_by": "Curated and organized by Wanjun Gu, Baranzini Lab, UCSF."
+  }
+}
