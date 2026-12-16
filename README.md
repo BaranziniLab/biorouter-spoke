@@ -32,7 +32,15 @@ gateway is reachable only from the UCSF network or VPN. Optional: `KNOWLEDGE_GRA
 
 Since 0.5.3 the package contains no database credentials; `SPOKEAGENT_PASSCODE` is no
 longer used and can be removed from your configuration. Since 0.5.5 there is no
-built-in fallback account: without a login, the extension reports that one is missing.
+built-in fallback account: if either the username or password is missing, the
+extension reports a configuration error instead of connecting anonymously or using
+a default account.
+
+After configuring, enable the extension in a chat and ask it to run
+`RETURN 1 AS ok`. A result of `ok: 1` confirms connectivity. If authentication
+fails, check both settings privately; if the server cannot be reached, check your
+UCSF network/VPN connection. Reinstalling may preserve saved credentials, so review
+the settings rather than assuming they have been cleared.
 
 The Desktop installer discovers bundled `skills/*/SKILL.md`. If using a BioRouter
 CLI version that does not copy bundled skills, the MCP server still provides the
@@ -107,7 +115,10 @@ If you prefer not to use the `.brxt` bundle, you can register SPOKE Knowledge Gr
 uvx --from git+https://github.com/BaranziniLab/biorouter-spoke spokeagent
 ```
 
-4. No environment variables are needed (see above for optional ones).
+4. Configure both `KNOWLEDGE_GRAPH_USERNAME` and `KNOWLEDGE_GRAPH_PASSWORD`
+   in BioRouter's private extension configuration dialog. Ask the Baranzini Lab for
+   access; do not enter credentials in chat or include them in commands or files.
+   Both settings are required in 0.5.5, including for this installation method.
 
 5. Click **Add extension** — you're ready to go
 
