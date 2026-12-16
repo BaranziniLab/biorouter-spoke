@@ -2,7 +2,7 @@
 
 A Biorouter extension for the SPOKE knowledge graph.
 
-Current version: **0.5.3**. Small queries stay on MCP; long queries and full
+Current version: **0.5.4**. Small queries stay on MCP; long queries and full
 exports run as monitored local jobs without tying up an MCP request.
 
 ## Install in BioRouter

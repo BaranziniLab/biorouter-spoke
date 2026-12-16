@@ -24,6 +24,8 @@ def build():
     for env in manifest['env_vars']:
         assert not (env.get('secret') and env.get('default')), 'Secrets must not have defaults'
     paths = [ROOT / f for f in ('manifest.json','README.md','pyproject.toml','uv.lock','LICENSE','NOTICE')]
+    if (ROOT / 'icon.svg').is_file():
+        paths.append(ROOT / 'icon.svg')
     paths += [p for p in (ROOT / 'src').rglob('*.py') if '__pycache__' not in p.parts]
     paths += list((ROOT / 'skills').glob('*/SKILL.md'))
     paths += [ROOT / 'docs/QUERY_JOBS.md']
