@@ -1,10 +1,10 @@
 """SPOKE connection configuration and streaming Neo4j reads.
 
 SPOKEAgent reaches SPOKE through spoke-gateway, which holds the database
-credentials and enforces read-only access on the server side. By default it signs
-in with the gateway's shared public account (username and password both
-`public`), which is public by design: nothing in this package is secret. Anyone
-with their own gateway account can sign in with it instead.
+credentials and enforces read-only access on the server side. Since 0.5.5 a
+gateway account is required: KNOWLEDGE_GRAPH_USERNAME and KNOWLEDGE_GRAPH_PASSWORD,
+set through BioRouter's extension settings. There is no built-in fallback account,
+and nothing in this package is secret (the pinned certificate below is public).
 """
 import os
 import ssl
@@ -12,7 +12,6 @@ import ssl
 DIALECT = 'cypher'
 GATEWAY_URI = 'bolt://spoke-gateway.cgl.ucsf.edu:7688'
 GATEWAY_DATABASE = 'spoke'
-PUBLIC_USERNAME = PUBLIC_PASSWORD = 'public'
 # The gateway's own self-made certificate (CN spoke-gateway.cgl.ucsf.edu, valid
 # until 2031-11-23), pinned so the connection is verified, not only encrypted.
 # When the gateway gets a certificate from a public authority, switch GATEWAY_URI
@@ -36,15 +35,12 @@ ENV_KEYS = ('KNOWLEDGE_GRAPH_URI', 'KNOWLEDGE_GRAPH_USERNAME', 'KNOWLEDGE_GRAPH_
 
 
 def from_environment(env=None):
-    """Connection settings. SPOKEAGENT_PASSCODE (0.5.2 and earlier) is ignored."""
+    """Connection settings. SPOKEAGENT_PASSCODE (0.5.2 and earlier) is ignored, and
+    there is no default account (0.5.4 and earlier fell back to `public`)."""
     env = os.environ if env is None else env
     uri = env.get('KNOWLEDGE_GRAPH_URI') or GATEWAY_URI
     on_gateway = uri == GATEWAY_URI
-    if env.get('KNOWLEDGE_GRAPH_USERNAME') or env.get('KNOWLEDGE_GRAPH_PASSWORD') or not on_gateway:
-        username, password = env.get('KNOWLEDGE_GRAPH_USERNAME'), env.get('KNOWLEDGE_GRAPH_PASSWORD')
-    else:
-        username, password = PUBLIC_USERNAME, PUBLIC_PASSWORD
-    values = dict(uri=uri, username=username, password=password,
+    values = dict(uri=uri, username=env.get('KNOWLEDGE_GRAPH_USERNAME'), password=env.get('KNOWLEDGE_GRAPH_PASSWORD'),
                   database=env.get('KNOWLEDGE_GRAPH_DATABASE') or (GATEWAY_DATABASE if on_gateway else 'neo4j'))
     if env.get('KNOWLEDGE_GRAPH_CA_FILE'):
         with open(env['KNOWLEDGE_GRAPH_CA_FILE']) as handle:
@@ -57,7 +53,7 @@ def from_environment(env=None):
 
 def check_credentials(values):
     if not all(values.get(k) for k in ('uri', 'username', 'password', 'database')):
-        raise ValueError('Incomplete SPOKE connection settings. Leave all KNOWLEDGE_GRAPH_* settings empty to use the public gateway account, or provide KNOWLEDGE_GRAPH_USERNAME and KNOWLEDGE_GRAPH_PASSWORD (and KNOWLEDGE_GRAPH_URI for a server other than the gateway) through BioRouter or interactive auth.')
+        raise ValueError('SPOKE gateway login missing. Set KNOWLEDGE_GRAPH_USERNAME and KNOWLEDGE_GRAPH_PASSWORD in BioRouter\'s settings for this extension (ask the Baranzini Lab for the login), plus KNOWLEDGE_GRAPH_URI for a server other than the gateway.')
     if not values['uri'].startswith(('bolt://', 'bolt+s://', 'bolt+ssc://', 'neo4j://', 'neo4j+s://', 'neo4j+ssc://')):
         raise ValueError('Invalid Neo4j URI.')
     if values.get('ca_pem') and '+s' in values['uri'].split('://', 1)[0]:

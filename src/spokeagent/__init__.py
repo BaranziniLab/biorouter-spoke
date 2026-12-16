@@ -1,5 +1,5 @@
 """SPOKEAgent database connector."""
-__version__ = "0.5.4"
+__version__ = "0.5.5"
 __all__ = ['create_spoke_server', 'main', 'SPOKEConfig', '__version__']
 
 

@@ -2,7 +2,7 @@
 
 A Biorouter extension for the SPOKE knowledge graph.
 
-Current version: **0.5.4**. Small queries stay on MCP; long queries and full
+Current version: **0.5.5**. Small queries stay on MCP; long queries and full
 exports run as monitored local jobs without tying up an MCP request.
 
 ## Install in BioRouter
@@ -22,16 +22,17 @@ biorouter extension install ./extensions/spokeagent.brxt
 biorouter extension configure spokeagent
 ```
 
-No configuration is needed. SPOKEAgent connects through the SPOKE gateway
-(`spoke-gateway.cgl.ucsf.edu`) with its shared public account, which is read-only on
-the server side, and verifies the gateway's certificate. For now the gateway is
-reachable only from the UCSF network or VPN. Optional settings: `KNOWLEDGE_GRAPH_USERNAME`
-and `KNOWLEDGE_GRAPH_PASSWORD` for your own gateway account; `KNOWLEDGE_GRAPH_URI`
+SPOKEAgent connects through the SPOKE gateway (`spoke-gateway.cgl.ucsf.edu`), which
+is read-only on the server side, and verifies the gateway's certificate. It needs a
+gateway login: set `KNOWLEDGE_GRAPH_USERNAME` and `KNOWLEDGE_GRAPH_PASSWORD` when
+BioRouter asks (ask the Baranzini Lab for one; never commit or post it). For now the
+gateway is reachable only from the UCSF network or VPN. Optional: `KNOWLEDGE_GRAPH_URI`
 (plus `KNOWLEDGE_GRAPH_DATABASE`, default `neo4j`, and optionally
 `KNOWLEDGE_GRAPH_CA_FILE`) for a different Neo4j server.
 
 Since 0.5.3 the package contains no database credentials; `SPOKEAGENT_PASSCODE` is no
-longer used and can be removed from your configuration.
+longer used and can be removed from your configuration. Since 0.5.5 there is no
+built-in fallback account: without a login, the extension reports that one is missing.
 
 The Desktop installer discovers bundled `skills/*/SKILL.md`. If using a BioRouter
 CLI version that does not copy bundled skills, the MCP server still provides the
