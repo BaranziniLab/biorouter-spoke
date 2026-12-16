@@ -1,4 +1,4 @@
-"""Connection settings: no credentials in the package, gateway by default (0.5.3)."""
+"""Connection settings: no credentials in the package, gateway by default (0.5.3), login required (0.5.5)."""
 import ssl
 import unittest
 from pathlib import Path
@@ -9,17 +9,27 @@ SRC = Path(__file__).resolve().parents[1] / 'src' / 'spokeagent'
 
 
 class ConfigTests(unittest.TestCase):
-    def test_default_is_public_gateway_account_with_pinned_certificate(self):
-        values = backend.from_environment({})
+    def test_no_login_is_refused_with_a_clear_message(self):
+        with self.assertRaises(ValueError) as caught:
+            backend.from_environment({})
+        self.assertIn('KNOWLEDGE_GRAPH_USERNAME', str(caught.exception))
+        self.assertFalse(hasattr(backend, 'PUBLIC_PASSWORD'))
+
+    def test_gateway_login_with_pinned_certificate(self):
+        values = backend.from_environment({'KNOWLEDGE_GRAPH_USERNAME': 'beta', 'KNOWLEDGE_GRAPH_PASSWORD': 'x'})
         self.assertEqual(values['uri'], backend.GATEWAY_URI)
-        self.assertEqual((values['username'], values['password']), ('public', 'public'))
+        self.assertEqual((values['username'], values['password']), ('beta', 'x'))
         self.assertEqual(values['database'], 'spoke')
         self.assertIn('BEGIN CERTIFICATE', values['ca_pem'])
         self.assertIsInstance(backend.driver_options(values)['ssl_context'], ssl.SSLContext)
 
-    def test_legacy_passcode_is_ignored(self):
-        values = backend.from_environment({'SPOKEAGENT_PASSCODE': 'anything'})
-        self.assertEqual((values['uri'], values['username']), (backend.GATEWAY_URI, 'public'))
+    def test_legacy_passcode_is_not_a_login(self):
+        with self.assertRaises(ValueError):
+            backend.from_environment({'SPOKEAGENT_PASSCODE': 'legacy-passcode'})
+
+    def test_username_without_password_is_refused(self):
+        with self.assertRaises(ValueError):
+            backend.from_environment({'KNOWLEDGE_GRAPH_USERNAME': 'beta'})
 
     def test_personal_gateway_account(self):
         values = backend.from_environment({'KNOWLEDGE_GRAPH_USERNAME': 'ilan', 'KNOWLEDGE_GRAPH_PASSWORD': 'x'})

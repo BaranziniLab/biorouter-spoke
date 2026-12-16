@@ -1,8 +1,8 @@
 {
   "name": "spokeagent",
   "display_name": "SPOKEAgent",
-  "description": "Structure-aware access to the SPOKE biomedical knowledge graph (Neo4j). Compact live schema, entity/identifier resolution, node profiling, shortest-path finding, and read-only Cypher over diseases, genes, proteins, compounds, pathways and more. Connects through the SPOKE gateway, which enforces read-only access; works without configuration on the UCSF network or VPN.",
-  "version": "0.5.4",
+  "description": "Structure-aware access to the SPOKE biomedical knowledge graph (Neo4j). Compact live schema, entity/identifier resolution, node profiling, shortest-path finding, and read-only Cypher over diseases, genes, proteins, compounds, pathways and more. Connects through the SPOKE gateway, which enforces read-only access; needs a gateway login from the Baranzini Lab and the UCSF network or VPN.",
+  "version": "0.5.5",
   "entry_point": "spokeagent",
   "repository": "https://github.com/BaranziniLab/biorouter-spoke",
   "tools_count": 8,
@@ -24,16 +24,16 @@
     },
     {
       "key": "KNOWLEDGE_GRAPH_USERNAME",
-      "required": false,
+      "required": true,
       "auto_propagate": false,
-      "description": "Optional. Your SPOKE gateway account; leave empty to use the shared public read-only account.",
+      "description": "Required. Your SPOKE gateway username (provided by the Baranzini Lab).",
       "secret": true
     },
     {
       "key": "KNOWLEDGE_GRAPH_PASSWORD",
-      "required": false,
+      "required": true,
       "auto_propagate": false,
-      "description": "Optional. Password for KNOWLEDGE_GRAPH_USERNAME; leave empty for the public account.",
+      "description": "Required. Password for KNOWLEDGE_GRAPH_USERNAME.",
       "secret": true
     },
     {

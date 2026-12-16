@@ -7,6 +7,14 @@ fix below is tied to a problem observed in those runs; see
 [`docs/TEST_FINDINGS.md`](TEST_FINDINGS.md) for the per-batch problem→fix log and
 [`evaluation/`](../evaluation) for the questions, harness, and raw results.
 
+## [0.5.5]
+### Changed
+- **A gateway login is now required.** `KNOWLEDGE_GRAPH_USERNAME` and
+  `KNOWLEDGE_GRAPH_PASSWORD` are required settings, and the fallback to the gateway's
+  `public` account is removed. Without a login, the extension says which settings are
+  missing instead of signing in. Access during this temporary release is through a
+  shared, read-only gateway account handed out by the Baranzini Lab.
+
 ## [0.5.3]
 ### Security
 - **Removed the embedded database credentials.** Versions 0.5.2 and earlier carried
